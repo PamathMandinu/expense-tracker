@@ -47,7 +47,8 @@
   /* ---------- transaction form ---------- */
   function fillForm(type, categoryId) {
     $('#categoryId').innerHTML = '<option value="">Choose…</option>' + S.cats.filter(c => c.type === type)
-      .map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      .map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('') + '<option value="new">✏️ Type a new one…</option>';
+    $('#newCat').value = ''; $('#newCat').classList.add('d-none');
     $('#categoryId').value = categoryId || '';
     $('#catLabel').textContent = type === 'income' ? 'Income source *' : 'Category *';
     $('#txTitle').textContent = `${editing ? 'Edit' : 'Add'} ${type}`;
@@ -71,9 +72,10 @@
     e.preventDefault();
     if (saving) return;
     const f = e.target.elements, err = m => { $('#txError').textContent = m; };
-    const type = f.type.value, cents = C.toCents($('#amount').value), categoryId = Number($('#categoryId').value);
+    const type = f.type.value, cents = C.toCents($('#amount').value), typed = $('#categoryId').value === 'new', newName = $('#newCat').value.trim().slice(0, 40);
+    let categoryId = Number($('#categoryId').value);
     if (!cents) return err('Enter an amount above 0, with up to 2 decimals.');
-    if (!S.cats.some(c => c.id === categoryId && c.type === type)) return err('Choose a category.');
+    if (typed ? !newName : !S.cats.some(c => c.id === categoryId && c.type === type)) return err(typed ? 'Type a category name.' : 'Choose a category.');
     if (!C.isDate($('#date').value)) return err('Choose a valid date.');
     if (!C.isTime($('#time').value.slice(0, 5))) return err('Enter a valid time.');
     const now = new Date().toISOString();
@@ -83,6 +85,12 @@
     if (editing) tx.id = editing.id;
     saving = true;
     try {
+      if (typed) {
+        const find = () => S.cats.find(c => c.type === type && c.name.toLowerCase() === newName.toLowerCase());
+        if (!find()) { await DB.put('categories', { name: newName, type }); await load(); }
+        tx.categoryId = categoryId = find().id;
+        fillForm(type, categoryId);
+      }
       await DB.put('transactions', tx); await load();
       bootstrap.Modal.getInstance($('#txModal')).hide();
       render();
@@ -381,7 +389,10 @@
     $('#from').onchange = $('#to').onchange = onRangeInput;
     $('#themeBtn').onclick = () => setTheme(S.set.theme === 'dark' ? 'light' : 'dark');
     $('#txForm').onsubmit = submitTx;
-    $('#txForm').onchange = e => { if (e.target.name === 'type') fillForm(e.target.value); };
+    $('#txForm').onchange = e => {
+      if (e.target.name === 'type') fillForm(e.target.value);
+      if (e.target.name === 'categoryId') { const on = e.target.value === 'new'; $('#newCat').classList.toggle('d-none', !on); if (on) $('#newCat').focus(); }
+    };
     $('#lockForm').onsubmit = unlock;
     document.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
