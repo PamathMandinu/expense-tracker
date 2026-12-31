@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Expense Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="bootstrap.min.css">
+<link rel="stylesheet" href="bootstrap-icons.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="lock" class="lock d-none">
+  <form id="lockForm" class="card p-4">
+    <h1 class="h4 mb-3"><i class="bi bi-lock"></i> Enter PIN</h1>
+    <input id="lockPin" class="form-control form-control-lg mb-2" type="password" inputmode="numeric" autocomplete="off" required aria-label="PIN">
+    <div id="lockError" class="text-danger small mb-2" role="alert"></div>
+    <button class="btn btn-primary btn-lg">Unlock</button>
+  </form>
+</div>
+<div id="shell">
+  <nav class="side" aria-label="Main"><div class="brand"><i class="bi bi-wallet2"></i> Expense Tracker</div><div id="sideLinks"></div></nav>
+  <div class="content">
+    <header class="top"><h1 id="title">Dashboard</h1>
+      <button id="themeBtn" class="btn btn-icon" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+      <a class="btn btn-icon d-lg-none" href="#settings" aria-label="Settings"><i class="bi bi-gear"></i></a>
+    </header>
+    <div id="rangeBar" class="rangebar">
+      <select id="preset" class="form-select" aria-label="Date range"></select>
+      <div id="customBox" class="d-none">
+        <label>Start <input type="date" id="from" class="form-control"></label>
+        <label>End <input type="date" id="to" class="form-control"></label>
+      </div>
+      <div id="rangeText" class="small text-secondary"></div>
+      <div id="rangeError" class="small text-danger" role="alert"></div>
+    </div>
+    <main id="view"></main>
+  </div>
+</div>
+<nav class="bottom" aria-label="Main mobile"></nav>
+
+<div class="modal fade" id="txModal" tabindex="-1" aria-labelledby="txTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+    <form class="modal-content" id="txForm" novalidate>
+      <div class="modal-header"><h2 class="modal-title h5" id="txTitle">Add</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="btn-group w-100 mb-3" role="group">
+          <input type="radio" class="btn-check" name="type" id="tExp" value="expense"><label class="btn btn-outline-danger" for="tExp">Expense</label>
+          <input type="radio" class="btn-check" name="type" id="tInc" value="income"><label class="btn btn-outline-success" for="tInc">Income</label>
+        </div>
+        <label class="form-label" for="amount">Amount *</label>
+        <input id="amount" name="amount" class="form-control form-control-lg mb-3" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <label class="form-label" for="categoryId" id="catLabel">Category *</label>
+        <select id="categoryId" name="categoryId" class="form-select mb-3"></select>
+        <div class="row g-2 mb-3">
+          <div class="col-7"><label class="form-label" for="date">Date *</label><input type="date" id="date" name="date" class="form-control"></div>
+          <div class="col-5"><label class="form-label" for="time">Time</label><input type="time" id="time" name="time" class="form-control"></div>
+        </div>
+        <label class="form-label" for="methodId">Payment method</label>
+        <select id="methodId" name="methodId" class="form-select mb-3"></select>
+        <label class="form-label" for="description">Description / notes</label>
+        <textarea id="description" name="description" class="form-control" maxlength="200" rows="2"></textarea>
+        <div id="txError" class="text-danger mt-2" role="alert"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary btn-lg w-100" id="saveBtn">Save</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal fade" id="askModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="askForm">
+      <div class="modal-body"><p id="askText" class="mb-2"></p><input id="askInput" class="form-control" maxlength="40"></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="askOk">OK</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
+  <div id="toast" class="toast align-items-center border-0" role="status"><div class="d-flex"><div class="toast-body" id="toastText"></div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div></div>
+</div>
+<script src="bootstrap.bundle.min.js"></script>
+<script src="chart.umd.js"></script>
+<script src="core.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
